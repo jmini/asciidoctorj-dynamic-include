@@ -21,7 +21,7 @@ Jeremie Bresson
 AsciidoctorJ macro to include dynamically other AsciiDoc files.
 //end::header[]
 
-image:https://circleci.com/gh/{gh-repo-owner}/{gh-repo-name}.svg?style=svg["CircleCI", link="https://circleci.com/gh/{gh-repo-owner}/{gh-repo-name}"]
+image:https://github.com/{gh-repo-owner}/{gh-repo-name}/actions/workflows/ci.yml/badge.svg["CI", link="https://github.com/{gh-repo-owner}/{gh-repo-name}/actions/workflows/ci.yml"]
 
 == Project Homepage
 
