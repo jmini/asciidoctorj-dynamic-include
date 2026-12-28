@@ -267,7 +267,7 @@ As for any grade plugin, the source code of the plugin is available in the git-l
 === Build
 
 This project is using gradle.
-Gradle needs Java 17 or newer to run, the library itself is compiled and tested with Java 8 (using a toolchain).
+The library is compiled and tested with Java 17 (using a toolchain), and runs on Java 11 or newer.
 
 Command to build the sources locally:
 

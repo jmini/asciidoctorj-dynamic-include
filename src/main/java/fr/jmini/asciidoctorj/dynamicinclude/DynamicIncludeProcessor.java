@@ -194,7 +194,17 @@ public class DynamicIncludeProcessor extends IncludeProcessor {
             content = replaceXrefDoubleAngledBracketLinks(content, list, dir, item, externalXrefAsText, attributeResolver);
             content = replaceXrefInlineLinks(content, list, dir, item, externalXrefAsText, attributeResolver);
 
-            reader.push_include(content, file.getName(), path.toString(), lineNumber, attributes);
+            pushInclude(reader, content, file.getName(), path.toString(), lineNumber, attributes);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void pushInclude(PreprocessorReader reader, String content, String file, String path, int lineNumber, Map<String, Object> attributes) {
+        try {
+            reader.pushInclude(content, file, path, lineNumber, attributes);
+        } catch (NoSuchMethodError e) {
+            // AsciidoctorJ older than 2.5 has only this one, and AsciidoctorJ 3 has only the other one
+            reader.push_include(content, file, path, lineNumber, attributes);
         }
     }
 

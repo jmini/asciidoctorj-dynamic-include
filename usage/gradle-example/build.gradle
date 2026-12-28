@@ -1,20 +1,13 @@
 plugins {
-    id 'org.asciidoctor.jvm.convert' version '3.3.0'
+    id 'org.asciidoctor.jvm.convert' version '4.0.5'
 }
-
-wrapper {
-    gradleVersion = '5.0'
-}
-
-group = 'fr.jmini.example'
-version = '1.0.0-SNAPSHOT'
 
 configurations {
     asciidoctorExtensions
 }
 
 asciidoctorj {
-    version = '2.2.0'
+    version = '3.1.0'
 }
 
 // tag::task[]
@@ -27,8 +20,7 @@ asciidoctor {
     }
     baseDirFollowsSourceFile()
     outputDir = file('build/generated-docs')
-    attributes = ['project-version'                          : "$version",
-                  'dynamic-include-display-view-source'      : 'true',
+    attributes = ['dynamic-include-display-view-source'      : 'true',
                   'dynamic-include-view-source-link-text'    : 'edit in vscode',
                   'dynamic-include-view-source-link-pattern' : 'vscode://file{file-absolute-with-leading-slash}',
                   'attribute-missing'                        : 'warn',
@@ -41,7 +33,10 @@ asciidoctor {
         mavenCentral()
     }
     dependencies {
-        asciidoctorExtensions 'fr.jmini.asciidoctorj:dynamic-include:2.1.0' // <1>
+        asciidoctorExtensions 'fr.jmini.asciidoctorj:dynamic-include:2.2.0' // <1>
     }
 }
 // end::task[]
+
+// Only needed in the repository of the extension, which is built first
+asciidoctor.dependsOn configurations.asciidoctorExtensions

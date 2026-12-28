@@ -8,12 +8,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Asciidoctor.Factory;
-import org.asciidoctor.AttributesBuilder;
-import org.asciidoctor.OptionsBuilder;
+import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.log.LogRecord;
 import org.junit.jupiter.api.Test;
@@ -202,30 +203,29 @@ class ExampleTest {
         InMemoryLogHanlder logHandler = new InMemoryLogHanlder();
         asciidoctor.registerLogHandler(logHandler);
 
-        AttributesBuilder attributesBuilder = AttributesBuilder.attributes()
-                .setAnchors(false)
-                .sectionNumbers(false)
-                .attribute("nofooter", true);
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put("nofooter", true);
         if (logfile != null) {
-            attributesBuilder.attribute("dynamic-include-logfile", logfile);
+            attributes.put("dynamic-include-logfile", logfile);
         }
-        attributesBuilder.attribute("local-git-repository-path", Paths.get("")
+        attributes.put("local-git-repository-path", Paths.get("")
                 .toAbsolutePath()
                 .toString());
 
-        OptionsBuilder optionsBuilder = OptionsBuilder.options()
-                .attributes(attributesBuilder)
-                .baseDir(exampleFolder.toFile())
-                .docType("book")
-                .safe(SafeMode.UNSAFE);
+        Options options = createOptions();
+        options.setAttributes(attributes);
+        options.setBaseDir(exampleFolder.toFile()
+                .getAbsolutePath());
+        options.setDocType("book");
+        options.setSafe(SafeMode.UNSAFE);
         String html, actual, expected;
         if (asFile) {
-            asciidoctor.convertFile(contentFile.toFile(), optionsBuilder);
+            asciidoctor.convertFile(contentFile.toFile(), options);
             html = new String(Files.readAllBytes(expectedFile), StandardCharsets.UTF_8);
             actual = contentAfterBody(html);
             expected = contentAfterBody(expectedContent);
         } else {
-            html = asciidoctor.convert(content, optionsBuilder);
+            html = asciidoctor.convert(content, options);
             actual = html;
             expected = expectedContent;
         }
@@ -253,5 +253,25 @@ class ExampleTest {
             throw new IllegalStateException("Could not read file: " + file, e);
         }
         return content;
+    }
+
+    /**
+     * Creates the options with any version of AsciidoctorJ: the constructor is not public since the version 3, and 'builder()' is new in the version 2.5.
+     */
+    private static Options createOptions() {
+        try {
+            try {
+                Object builder = Options.class.getMethod("builder")
+                        .invoke(null);
+                return (Options) builder.getClass()
+                        .getMethod("build")
+                        .invoke(builder);
+            } catch (NoSuchMethodException e) {
+                return Options.class.getConstructor()
+                        .newInstance();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not create the options", e);
+        }
     }
 }
